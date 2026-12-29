@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
+  <rect width="180" height="180" rx="40" fill="#FBF8F1"/>
+  <rect x="8" y="8" width="164" height="164" rx="34" fill="none" stroke="#C8B48A" stroke-width="2.5"/>
+  <!-- Book spine shadow -->
+  <rect x="44" y="34" width="94" height="114" rx="14" fill="#E6DBC2"/>
+  <!-- Main book cover -->
+  <rect x="40" y="30" width="96" height="114" rx="14" fill="#EFE5CF" stroke="#9A7D46" stroke-width="4"/>
+  <!-- Spine stripe -->
+  <path d="M56 30 H48 C43.5 30 40 33.5 40 38 V136 C40 140.5 43.5 144 48 144 H56 Z" fill="#D5C198" stroke="#9A7D46" stroke-width="3"/>
+  <!-- Bookmark ribbon -->
+  <path d="M108 142 V160 L115 153 L122 160 V142 Z" fill="#9A7D46"/>
+  <!-- Minimal cross on cover -->
+  <line x1="94" y1="60" x2="94" y2="112" stroke="#8C6E37" stroke-width="6" stroke-linecap="round"/>
+  <line x1="76" y1="78" x2="112" y2="78" stroke="#8C6E37" stroke-width="6" stroke-linecap="round"/>
+</svg>

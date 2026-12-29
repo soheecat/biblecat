@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>말씀 쉐도잉</title>
+<meta name="theme-color" content="#FBF8F1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="말씀 쉐도잉">
+<link rel="icon" type="image/svg+xml" href="biblecat.svg">
+<link rel="apple-touch-icon" href="biblecat.svg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard/dist/web/static/pretendard.css">
+
+<style>
+  :root {
+    --bg: #FBF8F1;
+    --bg-card: #FAF6EC;
+    --paper: #EFE9DA;
+    --paper-soft: #F4EFE2;
+    --gold: #C8B48A;
+    --gold-deep: #9A7D46;
+    --gold-text: #8C6E37;
+    --ink: #2C271F;
+    --ink-soft: #5E5648;
+    --ink-muted: #7F7665;
+    --accent: #7A6334;
+    --accent-bg: #EDE4CF;
+    --done: #5F7A53;
+    --done-bg: #EAF1E6;
+    --radius-card: 16px;
+    --radius-pill: 999px;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    min-height: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 12px 14px calc(22px + env(safe-area-inset-bottom));
+  }
+
+  .app {
+    width: 100%;
+    max-width: 560px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  /* Top compact bar */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 2px 2px 0;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-family: 'Hahmlet', Georgia, serif;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+
+  .brand-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--gold-deep);
+    display: inline-block;
+  }
+
+  .progress-pill {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--gold-text);
+    background: var(--paper-soft);
+    border: 1px solid #DFD2B5;
+    border-radius: var(--radius-pill);
+    padding: 4px 10px;
+    white-space: nowrap;
+  }
+
+  /* Tabs */
+  .tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--paper-soft);
+    border: 1px solid #E2D6BA;
+    border-radius: 12px;
+    padding: 3px;
+    gap: 3px;
+  }
+
+  .tab-btn {
+    appearance: none;
+    border: 0;
+    background: transparent;
+    color: var(--ink-muted);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    height: 36px;
+    border-radius: 9px;
+    cursor: pointer;
+    transition: background .15s, color .15s;
+  }
+
+  .tab-btn.active {
+    background: #FFFFFF;
+    color: var(--ink);
+    box-shadow: 0 1px 3px rgba(60, 48, 28, .08);
+  }
+
+  /* Passage chips (horizontal compact scroll) */
+  .strip-wrap {
+    min-width: 0;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .strip-wrap::-webkit-scrollbar { display: none; }
+
+  .strip {
+    display: flex;
+    gap: 6px;
+    padding: 1px 1px 2px;
+  }
+
+  .p-chip {
+    appearance: none;
+    border: 1px solid #DFD2B5;
+    background: var(--bg-card);
+    color: var(--ink-soft);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 500;
+    padding: 6px 11px;
+    border-radius: var(--radius-pill);
+    white-space: nowrap;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    min-height: 32px;
+  }
+
+  .p-chip.active {
+    background: var(--ink);
+    color: #FBF8F1;
+    border-color: var(--ink);
+    font-weight: 600;
+  }
+
+  .p-chip .chk {
+    color: var(--done);
+    font-weight: 700;
+    font-size: 11px;
+  }
+  .p-chip.active .chk {
+    color: #CFE2C6;
+  }
+
+  /* Editorial Gold-Bordered Shadowing Card */
+  .frame {
+    position: relative;
+    background: var(--bg-card);
+    border: 1.2px solid var(--gold);
+    border-radius: 6px;
+    padding: 20px 16px 18px;
+    box-shadow: 0 6px 22px rgba(74, 57, 29, 0.06);
+  }
+
+  .corner {
+    position: absolute;
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: var(--gold-deep);
+    opacity: .65;
+  }
+  .c-tl { top: -3px; left: -3px; }
+  .c-tr { top: -3px; right: -3px; }
+  .c-bl { bottom: -3px; left: -3px; }
+  .c-br { bottom: -3px; right: -3px; }
+
+  .card-head {
+    text-align: center;
+    margin-bottom: 14px;
+  }
+
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    color: #A08249;
+    margin-bottom: 5px;
+  }
+
+  .ref-line {
+    font-family: 'Hahmlet', Georgia, serif;
+    font-size: 16px;
+    color: var(--ink-soft);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .ref-en {
+    font-style: italic;
+    font-weight: 500;
+  }
+
+  .ref-sep {
+    color: var(--gold);
+  }
+
+  .divider {
+    width: 68px;
+    height: 1px;
+    background: var(--gold);
+    margin: 12px auto 0;
+    opacity: .8;
+  }
+
+  /* Inner Parchment Box */
+  .verse-box {
+    background: linear-gradient(180deg, #F4EFE2 0%, #EDE5D2 100%);
+    border: 1px solid #E1D5B9;
+    border-radius: 14px;
+    padding: 18px 14px 16px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+  }
+
+  .chunk {
+    border: 0;
+    background: transparent;
+    padding: 5px 8px;
+    border-radius: 10px;
+    width: 100%;
+    cursor: pointer;
+    text-align: center;
+    transition: background .16s, transform .1s;
+    color: inherit;
+    font-family: inherit;
+  }
+
+  .chunk:active {
+    transform: scale(0.99);
+    background: rgba(154, 125, 70, 0.10);
+  }
+
+  .chunk.speaking {
+    background: rgba(200, 180, 138, 0.30);
+    box-shadow: inset 0 0 0 1px rgba(154, 125, 70, 0.45);
+  }
+
+  .chunk-en {
+    font-family: 'Hahmlet', Georgia, serif;
+    font-size: 21px;
+    font-weight: 700;
+    line-height: 1.38;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+    word-break: keep-all;
+  }
+
+  .chunk-hint {
+    font-size: 12px;
+    line-height: 1.45;
+    color: #6E6555;
+    margin-top: 4px;
+    word-break: keep-all;
+  }
+
+  .hide-hints .chunk-hint {
+    display: none;
+  }
+
+  /* Korean Translation */
+  .ko-text {
+    margin: 15px 6px 14px;
+    text-align: center;
+    font-family: 'Hahmlet', 'Pretendard', serif;
+    font-size: 15px;
+    line-height: 1.58;
+    color: #3D362B;
+    word-break: keep-all;
+  }
+
+  .hide-hints .ko-text {
+    color: transparent;
+    text-shadow: 0 0 9px rgba(94, 86, 72, 0.45);
+    user-select: none;
+  }
+
+  /* Play Pill Button */
+  .listen-wrap {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .listen-btn {
+    appearance: none;
+    border: 1.2px solid var(--gold-deep);
+    background: #F4ECDC;
+    color: #5D4A28;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 700;
+    padding: 0 20px;
+    min-height: 44px;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: background .15s, transform .1s;
+  }
+
+  .listen-btn:active { transform: scale(0.97); }
+  .listen-btn.playing {
+    background: var(--gold-deep);
+    color: #FFFDF8;
+  }
+
+  .listen-icon {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 1.4px solid currentColor;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 9px;
+    padding-left: 1px;
+  }
+
+  /* Small card controls row */
+  .sub-controls {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px dashed #DFD2B5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .ctrl-group {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    flex-wrap: wrap;
+  }
+
+  .mini-btn {
+    appearance: none;
+    border: 1px solid #DFD2B5;
+    background: #FFFFFF;
+    color: var(--ink-soft);
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 600;
+    min-height: 34px;
+    padding: 0 10px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+
+  .mini-btn.active {
+    background: var(--accent-bg);
+    border-color: var(--gold-deep);
+    color: #54411F;
+  }
+
+  .stamp-btn {
+    appearance: none;
+    border: 1.2px solid #C8B48A;
+    background: #FFFFFF;
+    color: #5D4A28;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 700;
+    min-height: 36px;
+    padding: 0 13px;
+    border-radius: var(--radius-pill);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: transform .12s, background .15s;
+  }
+
+  .stamp-btn:active { transform: scale(0.95); }
+  .stamp-btn.done {
+    background: var(--done-bg);
+    border-color: #7D9C70;
+    color: #3D5633;
+  }
+
+  /* Verse nav bar */
+  .nav-bar {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-btn {
+    appearance: none;
+    border: 1px solid #DFD2B5;
+    background: var(--bg-card);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    min-height: 44px;
+    border-radius: 12px;
+    cursor: pointer;
+  }
+  .nav-btn:disabled {
+    opacity: 0.4;
+    cursor: default;
+  }
+  .nav-btn:active:not(:disabled) {
+    background: var(--paper-soft);
+  }
+
+  .verse-dots {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--ink-muted);
+    text-align: center;
+    white-space: nowrap;
+    padding: 0 4px;
+  }
+
+  .tip-line {
+    text-align: center;
+    font-size: 11.5px;
+    color: var(--ink-muted);
+    padding-top: 2px;
+  }
+
+  /* List Tab */
+  .list-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .summary-card {
+    background: var(--bg-card);
+    border: 1px solid #DFD2B5;
+    border-radius: 14px;
+    padding: 13px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .summary-title {
+    font-size: 13px;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+
+  .summary-num {
+    font-family: 'Hahmlet', Georgia, serif;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-top: 2px;
+  }
+
+  .summary-bar {
+    width: 110px;
+    height: 8px;
+    border-radius: 99px;
+    background: #E9E0CB;
+    overflow: hidden;
+  }
+  .summary-fill {
+    height: 100%;
+    background: var(--done);
+    border-radius: 99px;
+    transition: width .25s ease;
+  }
+
+  .passage-card {
+    background: var(--bg-card);
+    border: 1px solid #E2D6BA;
+    border-radius: 14px;
+    overflow: hidden;
+  }
+
+  .passage-head {
+    width: 100%;
+    appearance: none;
+    border: 0;
+    background: transparent;
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    text-align: left;
+    font-family: inherit;
+    min-height: 48px;
+  }
+
+  .p-title-ko {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .p-title-en {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-left: 6px;
+    font-family: 'Hahmlet', Georgia, serif;
+    font-style: italic;
+  }
+
+  .p-badge {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--gold-text);
+    background: var(--paper-soft);
+    padding: 3px 9px;
+    border-radius: 99px;
+    white-space: nowrap;
+  }
+  .p-badge.complete {
+    color: #3D5633;
+    background: var(--done-bg);
+  }
+
+  .v-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 0 14px 12px;
+  }
+
+  .v-pill {
+    appearance: none;
+    border: 1px solid #DFD2B5;
+    background: #FFFFFF;
+    color: var(--ink-soft);
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    min-width: 48px;
+    min-height: 36px;
+    padding: 0 10px;
+    border-radius: 9px;
+    cursor: pointer;
+  }
+
+  .v-pill.done {
+    background: var(--done-bg);
+    border-color: #88A87A;
+    color: #3D5633;
+  }
+
+  .v-pill.current {
+    outline: 2px solid var(--gold-deep);
+    outline-offset: 1px;
+  }
+
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(16px);
+    background: rgba(44, 39, 31, 0.92);
+    color: #FBF8F1;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 9px 15px;
+    border-radius: 999px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .18s, transform .18s;
+    z-index: 30;
+    white-space: nowrap;
+  }
+  .toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  .hidden { display: none !important; }
+
+  @media (min-width: 640px) {
+    body { padding-top: 24px; }
+    .frame { padding: 26px 26px 22px; }
+    .chunk-en { font-size: 24px; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand"><span class="brand-dot"></span>말씀 쉐도잉</div>
+    <div class="progress-pill" id="topProgress">0 / 42절</div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" id="tabRead" type="button">읽기</button>
+    <button class="tab-btn" id="tabList" type="button">목록 (10개 · 42절)</button>
+  </div>
+
+  <section id="viewRead">
+    <div class="strip-wrap">
+      <div class="strip" id="passageStrip"></div>
+    </div>
+
+    <div class="frame" id="shadowCard" style="margin-top:8px;">
+      <span class="corner c-tl"></span><span class="corner c-tr"></span>
+      <span class="corner c-bl"></span><span class="corner c-br"></span>
+
+      <div class="card-head">
+        <div class="eyebrow">ENGLISH BIBLE SHADOWING · WEB</div>
+        <div class="ref-line">
+          <span class="ref-en" id="refEn">Psalm 23:1</span>
+          <span class="ref-sep">·</span>
+          <span id="refKo">시편 23장 1절</span>
+        </div>
+        <div class="divider"></div>
+      </div>
+
+      <div class="verse-box" id="verseBox"></div>
+
+      <div class="ko-text" id="koText"></div>
+
+      <div class="listen-wrap">
+        <button class="listen-btn" id="btnPlayAll" type="button">
+          <span class="listen-icon" id="playIcon">▶</span>
+          <span id="playLabel">한 번에 들어 보세요</span>
+        </button>
+      </div>
+
+      <div class="sub-controls">
+        <div class="ctrl-group">
+          <button class="mini-btn" id="btnSpeed" type="button">0.9x</button>
+          <button class="mini-btn" id="btnRepeat" type="button">1회</button>
+          <button class="mini-btn" id="btnHint" type="button">힌트 ON</button>
+        </div>
+        <button class="stamp-btn" id="btnStamp" type="button">읽기 완료</button>
+      </div>
+    </div>
+
+    <div class="nav-bar" style="margin-top:10px;">
+      <button class="nav-btn" id="btnPrev" type="button">‹ 이전 절</button>
+      <div class="verse-dots" id="versePos">1 / 6</div>
+      <button class="nav-btn" id="btnNext" type="button">다음 절 ›</button>
+    </div>
+
+    <div class="tip-line">영어 줄을 톡 누르면 그 부분만 들을 수 있어요 · World English Bible</div>
+  </section>
+
+  <section id="viewList" class="list-wrap hidden">
+    <div class="summary-card">
+      <div>
+        <div class="summary-title">함께 읽은 말씀</div>
+        <div class="summary-num" id="listTotal">0 / 42절</div>
+      </div>
+      <div class="summary-bar"><div class="summary-fill" id="listBar" style="width:0%"></div></div>
+    </div>
+    <div id="passageList" style="display:flex; flex-direction:column; gap:8px;"></div>
+  </section>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const PASSAGES = [{"id": "ps1", "short": "시편 1편", "en_short": "Psalm 1", "ko_title": "시편 1편", "ref": "Psalms 1:1-6", "verses": [{"num": 1, "ref_en": "Psalms 1:1", "ref_ko": "시편 1장 1절", "full_en": "Blessed is the man who doesn’t walk in the counsel of the wicked, nor stand on the path of sinners, nor sit in the seat of scoffers;", "ko": "복 있는 사람은 악인의 꾀를 따르지 않고, 죄인의 길에 서지 않으며, 비웃는 자들의 자리에 앉지 않아요.", "chunks": [{"en": "Blessed is the man", "hint": "blessed 블레스드 (복 있는)"}, {"en": "who doesn’t walk in the counsel of the wicked,", "hint": "counsel 카운슬 (조언, 꾀) · wicked 위키드 (악한 자)"}, {"en": "nor stand on the path of sinners,", "hint": "path 패스 (길) · sinners 시너즈 (죄인들)"}, {"en": "nor sit in the seat of scoffers;", "hint": "seat 시트 (자리) · scoffers 스카퍼즈 (비웃는 자들)"}]}, {"num": 2, "ref_en": "Psalms 1:2", "ref_ko": "시편 1장 2절", "full_en": "but his delight is in the LORD’s law. On his law he meditates day and night.", "ko": "오직 주님의 말씀을 기뻐하며, 그 말씀을 밤낮으로 깊이 생각해요.", "chunks": [{"en": "but his delight is in the LORD’s law.", "hint": "delight 딜라이트 (기쁨) · LORD 로드 (여호와, 주님) · law 로 (말씀, 율법)"}, {"en": "On his law he meditates day and night.", "hint": "meditates 메디테이츠 (묵상하다, 깊이 생각하다)"}]}, {"num": 3, "ref_en": "Psalms 1:3", "ref_ko": "시편 1장 3절", "full_en": "He will be like a tree planted by the streams of water, that produces its fruit in its season, whose leaf also does not wither. Whatever he does shall prosper.", "ko": "그는 시냇가에 심긴 나무처럼 제철에 열매를 맺고 잎이 시들지 않아, 하는 일마다 잘돼요.", "chunks": [{"en": "He will be like a tree planted by the streams of water,", "hint": "planted 플랜티드 (심긴) · streams 스트림즈 (시내)"}, {"en": "that produces its fruit in its season,", "hint": "produces 프로듀시즈 (맺다) · season 시즌 (제철, 계절)"}, {"en": "whose leaf also does not wither.", "hint": "leaf 리프 (잎) · wither 위더 (시들다)"}, {"en": "Whatever he does shall prosper.", "hint": "whatever 왓에버 (무엇이든) · prosper 프라스퍼 (잘되다, 형통하다)"}]}, {"num": 4, "ref_en": "Psalms 1:4", "ref_ko": "시편 1장 4절", "full_en": "The wicked are not so, but are like the chaff which the wind drives away.", "ko": "악인은 그렇지 않아요. 바람에 날려 가는 겨와 같아요.", "chunks": [{"en": "The wicked are not so,", "hint": "wicked 위키드 (악한 자들)"}, {"en": "but are like the chaff which the wind drives away.", "hint": "chaff 채프 (겨, 껍데기) · drives away 드라이브즈 어웨이 (날려 보내다)"}]}, {"num": 5, "ref_en": "Psalms 1:5", "ref_ko": "시편 1장 5절", "full_en": "Therefore the wicked shall not stand in the judgment, nor sinners in the congregation of the righteous.", "ko": "그러므로 악인은 심판 앞에 설 수 없고, 죄인은 의로운 사람들의 모임에 들지 못해요.", "chunks": [{"en": "Therefore the wicked shall not stand in the judgment,", "hint": "therefore 데어포어 (그러므로) · judgment 저지먼트 (심판)"}, {"en": "nor sinners in the congregation of the righteous.", "hint": "congregation 캉그리게이션 (모임) · righteous 라이처스 (의로운 자들)"}]}, {"num": 6, "ref_en": "Psalms 1:6", "ref_ko": "시편 1장 6절", "full_en": "For the LORD knows the way of the righteous, but the way of the wicked shall perish.", "ko": "주님은 의로운 사람의 길을 아시지만, 악인의 길은 사라지고 말아요.", "chunks": [{"en": "For the LORD knows the way of the righteous,", "hint": "LORD 로드 (여호와, 주님) · righteous 라이처스 (의로운 자들)"}, {"en": "but the way of the wicked shall perish.", "hint": "perish 페리시 (사라지다, 멸망하다)"}]}]}, {"id": "ps23", "short": "시편 23편", "en_short": "Psalm 23", "ko_title": "시편 23편", "ref": "Psalms 23:1-6", "verses": [{"num": 1, "ref_en": "Psalms 23:1", "ref_ko": "시편 23장 1절", "full_en": "The LORD is my shepherd: I shall lack nothing.", "ko": "주님은 나의 목자이시니, 내게 부족한 것이 없어요.", "chunks": [{"en": "The LORD is my shepherd:", "hint": "LORD 로드 (여호와, 주님) · shepherd 셰퍼드 (목자)"}, {"en": "I shall lack nothing.", "hint": "lack 랙 (부족하다) · nothing 너씽 (아무것도)"}]}, {"num": 2, "ref_en": "Psalms 23:2", "ref_ko": "시편 23장 2절", "full_en": "He makes me lie down in green pastures. He leads me beside still waters.", "ko": "주님은 나를 푸른 풀밭에 누이시고, 잔잔한 물가로 인도하세요.", "chunks": [{"en": "He makes me lie down in green pastures.", "hint": "lie down 라이 다운 (눕다) · pastures 패스처즈 (풀밭, 초장)"}, {"en": "He leads me beside still waters.", "hint": "leads 리즈 (이끌다) · still waters 스틸 워터즈 (잔잔한 물가)"}]}, {"num": 3, "ref_en": "Psalms 23:3", "ref_ko": "시편 23장 3절", "full_en": "He restores my soul. He guides me in the paths of righteousness for his name’s sake.", "ko": "내 영혼에 힘을 되찾아 주시고, 주님의 이름을 위해 바른길로 인도하세요.", "chunks": [{"en": "He restores my soul.", "hint": "restores 리스토어즈 (회복시키다) · soul 소울 (영혼)"}, {"en": "He guides me in the paths of righteousness", "hint": "guides 가이즈 (안내하다) · righteousness 라이처스니스 (의, 바른 것)"}, {"en": "for his name’s sake.", "hint": "for his name’s sake 포 히즈 네임즈 세이크 (주님의 이름을 위하여)"}]}, {"num": 4, "ref_en": "Psalms 23:4", "ref_ko": "시편 23장 4절", "full_en": "Even though I walk through the valley of the shadow of death, I will fear no evil, for you are with me. Your rod and your staff, they comfort me.", "ko": "내가 어두운 죽음의 골짜기를 걸어가도 두려워하지 않아요. 주님이 함께하시고, 주님의 지팡이와 막대기가 나를 위로해 주세요.", "chunks": [{"en": "Even though I walk through the valley", "hint": "even though 이븐 도우 (비록 ~라도) · valley 밸리 (골짜기)"}, {"en": "of the shadow of death,", "hint": "shadow 섀도우 (그림자) · death 데쓰 (죽음)"}, {"en": "I will fear no evil, for you are with me.", "hint": "fear 피어 (두려워하다) · evil 이블 (악)"}, {"en": "Your rod and your staff, they comfort me.", "hint": "rod 로드 (지팡이) · staff 스태프 (막대기) · comfort 컴퍼트 (위로하다)"}]}, {"num": 5, "ref_en": "Psalms 23:5", "ref_ko": "시편 23장 5절", "full_en": "You prepare a table before me in the presence of my enemies. You anoint my head with oil. My cup runs over.", "ko": "주님은 나를 미워하는 사람들 앞에서 내게 상을 차려 주시고, 내 머리에 기름을 부어 주세요. 내 잔이 넘쳐흘러요.", "chunks": [{"en": "You prepare a table before me", "hint": "prepare 프리페어 (준비하다)"}, {"en": "in the presence of my enemies.", "hint": "presence 프레전스 (앞, 존재) · enemies 에너미즈 (원수들)"}, {"en": "You anoint my head with oil.", "hint": "anoint 어노인트 (기름을 붓다) · oil 오일 (기름)"}, {"en": "My cup runs over.", "hint": "runs over 런즈 오버 (넘쳐흐르다)"}]}, {"num": 6, "ref_en": "Psalms 23:6", "ref_ko": "시편 23장 6절", "full_en": "Surely goodness and loving kindness shall follow me all the days of my life, and I will dwell in the LORD’s house forever.", "ko": "분명히 선하심과 한결같은 사랑이 내가 사는 모든 날 동안 나를 따르고, 나는 주님의 집에서 영원히 살 거예요.", "chunks": [{"en": "Surely goodness and loving kindness", "hint": "surely 슈얼리 (분명히) · goodness 굿니스 (선하심) · kindness 카인드니스 (사랑, 인자함)"}, {"en": "shall follow me all the days of my life,", "hint": "follow 팔로우 (따르다)"}, {"en": "and I will dwell in the LORD’s house forever.", "hint": "dwell 드웰 (머물다, 살다) · forever 포에버 (영원히)"}]}]}, {"id": "ps121", "short": "시편 121편", "en_short": "Psalm 121", "ko_title": "시편 121편", "ref": "Psalms 121:1-8", "verses": [{"num": 1, "ref_en": "Psalms 121:1", "ref_ko": "시편 121장 1절", "full_en": "I will lift up my eyes to the hills. Where does my help come from?", "ko": "내가 눈을 들어 산을 바라봐요. 나의 도움은 어디서 올까요?", "chunks": [{"en": "I will lift up my eyes to the hills.", "hint": "lift up 리프트 업 (들어 올리다) · hills 힐즈 (산, 언덕)"}, {"en": "Where does my help come from?", "hint": "help 헬프 (도움)"}]}, {"num": 2, "ref_en": "Psalms 121:2", "ref_ko": "시편 121장 2절", "full_en": "My help comes from the LORD, who made heaven and earth.", "ko": "나의 도움은 하늘과 땅을 만드신 주님에게서 와요.", "chunks": [{"en": "My help comes from the LORD,", "hint": "LORD 로드 (여호와, 주님)"}, {"en": "who made heaven and earth.", "hint": "heaven 헤븐 (하늘) · earth 어쓰 (땅)"}]}, {"num": 3, "ref_en": "Psalms 121:3", "ref_ko": "시편 121장 3절", "full_en": "He will not allow your foot to be moved. He who keeps you will not slumber.", "ko": "주님은 네 발이 흔들리지 않게 하시고, 너를 지키시는 분은 졸지 않으세요.", "chunks": [{"en": "He will not allow your foot to be moved.", "hint": "allow 얼라우 (허락하다) · moved 무브드 (흔들리다)"}, {"en": "He who keeps you will not slumber.", "hint": "keeps 킵스 (지키다) · slumber 슬럼버 (졸다)"}]}, {"num": 4, "ref_en": "Psalms 121:4", "ref_ko": "시편 121장 4절", "full_en": "Behold, he who keeps Israel will neither slumber nor sleep.", "ko": "보아요, 이스라엘을 지키시는 분은 졸지도 주무시지도 않으세요.", "chunks": [{"en": "Behold, he who keeps Israel", "hint": "behold 비홀드 (보라) · Israel 이즈리얼 (이스라엘)"}, {"en": "will neither slumber nor sleep.", "hint": "neither ~ nor 나이더 ~ 노어 (~도 ~도 아니다)"}]}, {"num": 5, "ref_en": "Psalms 121:5", "ref_ko": "시편 121장 5절", "full_en": "The LORD is your keeper. The LORD is your shade on your right hand.", "ko": "주님은 너를 지키시는 분이고, 네 오른쪽에서 그늘이 되어 주세요.", "chunks": [{"en": "The LORD is your keeper.", "hint": "keeper 키퍼 (지키는 분)"}, {"en": "The LORD is your shade on your right hand.", "hint": "shade 셰이드 (그늘) · right hand 라이트 핸드 (오른쪽)"}]}, {"num": 6, "ref_en": "Psalms 121:6", "ref_ko": "시편 121장 6절", "full_en": "The sun will not harm you by day, nor the moon by night.", "ko": "낮의 해가 너를 상하게 하지 않고, 밤의 달도 너를 해치지 못해요.", "chunks": [{"en": "The sun will not harm you by day,", "hint": "harm 함 (해치다) · by day 바이 데이 (낮에)"}, {"en": "nor the moon by night.", "hint": "by night 바이 나이트 (밤에)"}]}, {"num": 7, "ref_en": "Psalms 121:7", "ref_ko": "시편 121장 7절", "full_en": "The LORD will keep you from all evil. He will keep your soul.", "ko": "주님은 모든 나쁜 것에서 너를 지켜 주시고, 네 영혼도 지켜 주세요.", "chunks": [{"en": "The LORD will keep you from all evil.", "hint": "evil 이블 (악, 나쁜 것)"}, {"en": "He will keep your soul.", "hint": "soul 소울 (영혼)"}]}, {"num": 8, "ref_en": "Psalms 121:8", "ref_ko": "시편 121장 8절", "full_en": "The LORD will keep your going out and your coming in, from this time forward, and forever more.", "ko": "주님은 네가 나가고 들어오는 모든 일을 지금부터 영원히 지켜 주세요.", "chunks": [{"en": "The LORD will keep your going out", "hint": "going out 고잉 아웃 (나감, 출입)"}, {"en": "and your coming in,", "hint": "coming in 커밍 인 (들어옴)"}, {"en": "from this time forward, and forever more.", "hint": "forward 포워드 (앞으로) · forever more 포에버 모어 (영원히)"}]}]}, {"id": "ps119_105", "short": "시편 119:105", "en_short": "Psalm 119:105", "ko_title": "시편 119편 105절", "ref": "Psalms 119:105", "verses": [{"num": 105, "ref_en": "Psalms 119:105", "ref_ko": "시편 119장 105절", "full_en": "Your word is a lamp to my feet, and a light for my path.", "ko": "주님의 말씀은 내 발을 비추는 등불이고, 내 길에 비치는 빛이에요.", "chunks": [{"en": "Your word is a lamp to my feet,", "hint": "word 워드 (말씀) · lamp 램프 (등불) · feet 피트 (발)"}, {"en": "and a light for my path.", "hint": "light 라이트 (빛) · path 패스 (길)"}]}]}, {"id": "deut6", "short": "신명기 6:4-9", "en_short": "Deut 6:4-9", "ko_title": "신명기 6장 4~9절", "ref": "Deuteronomy 6:4-9", "verses": [{"num": 4, "ref_en": "Deuteronomy 6:4", "ref_ko": "신명기 6장 4절", "full_en": "Hear, Israel: the LORD is our God. The LORD is one.", "ko": "이스라엘아 들어라. 주님은 우리의 하나님이시고, 오직 한 분이신 주님이시다.", "chunks": [{"en": "Hear, Israel: the LORD is our God.", "hint": "hear 히어 (들어라) · LORD 로드 (여호와, 주님)"}, {"en": "The LORD is one.", "hint": "one 원 (오직 한 분)"}]}, {"num": 5, "ref_en": "Deuteronomy 6:5", "ref_ko": "신명기 6장 5절", "full_en": "You shall love the LORD your God with all your heart, with all your soul, and with all your might.", "ko": "너는 마음을 다하고, 영혼을 다하고, 힘을 다해 너의 하나님 주님을 사랑하여라.", "chunks": [{"en": "You shall love the LORD your God", "hint": "love 러브 (사랑하다)"}, {"en": "with all your heart, with all your soul,", "hint": "heart 하트 (마음) · soul 소울 (영혼)"}, {"en": "and with all your might.", "hint": "might 마이트 (힘, 능력)"}]}, {"num": 6, "ref_en": "Deuteronomy 6:6", "ref_ko": "신명기 6장 6절", "full_en": "These words, which I command you today, shall be on your heart;", "ko": "오늘 내가 네게 전하는 이 말씀들을 네 마음에 새겨 두어라.", "chunks": [{"en": "These words, which I command you today,", "hint": "command 커맨드 (명령하다, 전하다)"}, {"en": "shall be on your heart;", "hint": "heart 하트 (마음)"}]}, {"num": 7, "ref_en": "Deuteronomy 6:7", "ref_ko": "신명기 6장 7절", "full_en": "and you shall teach them diligently to your children, and shall talk of them when you sit in your house, and when you walk by the way, and when you lie down, and when you rise up.", "ko": "너의 아이들에게 부지런히 가르치고, 집에 앉아 있을 때나 길을 걸을 때나 누워 있을 때나 일어날 때나 이 말씀을 이야기하여라.", "chunks": [{"en": "and you shall teach them diligently to your children,", "hint": "diligently 딜리전틀리 (부지런히) · children 칠드런 (아이들)"}, {"en": "and shall talk of them when you sit in your house,", "hint": "house 하우스 (집)"}, {"en": "and when you walk by the way,", "hint": "walk by the way 워크 바이 더 웨이 (길을 걸을 때)"}, {"en": "and when you lie down, and when you rise up.", "hint": "lie down 라이 다운 (누울 때) · rise up 라이즈 업 (일어날 때)"}]}, {"num": 8, "ref_en": "Deuteronomy 6:8", "ref_ko": "신명기 6장 8절", "full_en": "You shall bind them for a sign on your hand, and they shall be for frontlets between your eyes.", "ko": "그 말씀을 표로 삼아 네 손에 묶고, 두 눈 사이에도 표식으로 두어라.", "chunks": [{"en": "You shall bind them for a sign on your hand,", "hint": "bind 바인드 (묶다) · sign 사인 (표, 표시)"}, {"en": "and they shall be for frontlets between your eyes.", "hint": "frontlets 프론트레츠 (이마 표식) · between 비트윈 (~사이에)"}]}, {"num": 9, "ref_en": "Deuteronomy 6:9", "ref_ko": "신명기 6장 9절", "full_en": "You shall write them on the door posts of your house, and on your gates.", "ko": "네 집 문설주와 대문에도 그 말씀을 적어 두어라.", "chunks": [{"en": "You shall write them on the door posts of your house,", "hint": "door posts 도어 포스츠 (문설주, 문기둥)"}, {"en": "and on your gates.", "hint": "gates 게이츠 (대문)"}]}]}, {"id": "josh1", "short": "여호수아 1:8-9", "en_short": "Josh 1:8-9", "ko_title": "여호수아 1장 8~9절", "ref": "Joshua 1:8-9", "verses": [{"num": 8, "ref_en": "Joshua 1:8", "ref_ko": "여호수아 1장 8절", "full_en": "This book of the law shall not depart from your mouth, but you shall meditate on it day and night, that you may observe to do according to all that is written in it; for then you shall make your way prosperous, and then you shall have good success.", "ko": "이 율법책을 네 입에서 떠나지 않게 하고 밤낮으로 묵상해서 적힌 대로 다 지켜 행하여라. 그러면 네 길이 잘되고 형통할 것이다.", "chunks": [{"en": "This book of the law shall not depart from your mouth,", "hint": "depart 디파트 (떠나다) · mouth 마우스 (입)"}, {"en": "but you shall meditate on it day and night,", "hint": "meditate 메디테이트 (묵상하다, 깊이 생각하다)"}, {"en": "that you may observe to do according to all that is written in it;", "hint": "observe 옵저브 (지켜 행하다) · according to 어코딩 투 (~에 따라)"}, {"en": "for then you shall make your way prosperous,", "hint": "prosperous 프라스퍼러스 (형통한, 잘되는)"}, {"en": "and then you shall have good success.", "hint": "success 석세스 (성공, 잘됨)"}]}, {"num": 9, "ref_en": "Joshua 1:9", "ref_ko": "여호수아 1장 9절", "full_en": "Haven’t I commanded you? Be strong and courageous. Don’t be afraid. Don’t be dismayed, for the LORD your God is with you wherever you go.”", "ko": "내가 네게 명령하지 않았느냐? 강하고 담대하여라. 두려워하지 말고 놀라지 말아라. 네가 어디로 가든지 네 하나님 주님이 너와 함께한다.", "chunks": [{"en": "Haven’t I commanded you?", "hint": "commanded 커맨디드 (명령했다)"}, {"en": "Be strong and courageous.", "hint": "strong 스트롱 (강한) · courageous 커레이저스 (용감한, 담대한)"}, {"en": "Don’t be afraid. Don’t be dismayed,", "hint": "afraid 어프레이드 (두려운) · dismayed 디스메이드 (놀라 낙담한)"}, {"en": "for the LORD your God is with you wherever you go.”", "hint": "wherever 웨어에버 (어디든지)"}]}]}, {"id": "heb4", "short": "히브리서 4:12-13", "en_short": "Heb 4:12-13", "ko_title": "히브리서 4장 12~13절", "ref": "Hebrews 4:12-13", "verses": [{"num": 12, "ref_en": "Hebrews 4:12", "ref_ko": "히브리서 4장 12절", "full_en": "For the word of God is living and active, and sharper than any two-edged sword, piercing even to the dividing of soul and spirit, of both joints and marrow, and is able to discern the thoughts and intentions of the heart.", "ko": "하나님의 말씀은 살아 있고 힘이 있어서 양날 칼보다 더 날카로워요. 영과 혼, 관절과 골수까지 꿰뚫고 마음의 생각과 뜻까지 살필 수 있어요.", "chunks": [{"en": "For the word of God is living and active,", "hint": "living 리빙 (살아 있는) · active 액티브 (힘 있게 움직이는)"}, {"en": "and sharper than any two-edged sword,", "hint": "sharper 샤퍼 (더 날카로운) · two-edged 투에지드 (양날의) · sword 소드 (칼)"}, {"en": "piercing even to the dividing of soul and spirit,", "hint": "piercing 피어싱 (꿰뚫는) · spirit 스피릿 (영)"}, {"en": "of both joints and marrow,", "hint": "joints 조인츠 (관절) · marrow 매로우 (골수)"}, {"en": "and is able to discern the thoughts and intentions of the heart.", "hint": "discern 디선 (분별하다) · intentions 인텐션즈 (뜻, 의도)"}]}, {"num": 13, "ref_en": "Hebrews 4:13", "ref_ko": "히브리서 4장 13절", "full_en": "There is no creature that is hidden from his sight, but all things are naked and laid open before the eyes of him to whom we must give an account.", "ko": "하나님 눈앞에 숨길 수 있는 피조물은 하나도 없어요. 우리가 답을 드려야 할 그분 앞에 모든 것이 환히 드러나 있어요.", "chunks": [{"en": "There is no creature that is hidden from his sight,", "hint": "creature 크리처 (피조물) · hidden 히든 (숨겨진) · sight 시야/눈앞"}, {"en": "but all things are naked and laid open before the eyes of him", "hint": "laid open 레이드 오픈 (환히 드러난)"}, {"en": "to whom we must give an account.", "hint": "give an account 기브 언 어카운트 (설명하다, 결산하다)"}]}]}, {"id": "2tim3", "short": "딤후 3:16-17", "en_short": "2 Tim 3:16-17", "ko_title": "디모데후서 3장 16~17절", "ref": "2 Timothy 3:16-17", "verses": [{"num": 16, "ref_en": "2 Timothy 3:16", "ref_ko": "딤후 3장 16절", "full_en": "Every Scripture is God-breathed and profitable for teaching, for reproof, for correction, and for instruction in righteousness,", "ko": "모든 성경은 하나님께서 숨결로 주신 말씀이라서, 가르치고 꾸짖고 바로잡고 바른길로 키우는 데 유익해요.", "chunks": [{"en": "Every Scripture is God-breathed", "hint": "Scripture 스크립처 (성경) · God-breathed 갓브리드 (하나님의 감동으로 된)"}, {"en": "and profitable for teaching, for reproof,", "hint": "profitable 프라피터블 (유익한) · reproof 리프루프 (책망, 꾸짖음)"}, {"en": "for correction, and for instruction in righteousness,", "hint": "correction 커렉션 (바로잡음) · instruction 인스트럭션 (가르침, 교육)"}]}, {"num": 17, "ref_en": "2 Timothy 3:17", "ref_ko": "딤후 3장 17절", "full_en": "that the man of God may be complete, thoroughly equipped for every good work.", "ko": "그렇게 해서 하나님의 사람이 온전해지고, 모든 좋은 일을 할 준비를 완벽히 갖추게 해요.", "chunks": [{"en": "that the man of God may be complete,", "hint": "complete 컴플릿 (온전한, 완전한)"}, {"en": "thoroughly equipped for every good work.", "hint": "thoroughly 써롤리 (철저히) · equipped 이큅트 (준비 갖춘)"}]}]}, {"id": "matt7", "short": "마태복음 7:7-14", "en_short": "Matt 7:7-14", "ko_title": "마태복음 7장 7~14절", "ref": "Matthew 7:7-14", "verses": [{"num": 7, "ref_en": "Matthew 7:7", "ref_ko": "마태복음 7장 7절", "full_en": "“Ask, and it will be given you. Seek, and you will find. Knock, and it will be opened for you.", "ko": "구하여라, 그러면 주실 것이다. 찾아라, 그러면 찾을 것이다. 문을 두드려라, 그러면 열릴 것이다.", "chunks": [{"en": "“Ask, and it will be given you.", "hint": "ask 애스크 (구하다, 요청하다) · given 기븐 (주어진)"}, {"en": "Seek, and you will find.", "hint": "seek 시크 (찾다) · find 파인드 (발견하다)"}, {"en": "Knock, and it will be opened for you.", "hint": "knock 낙 (두드리다) · opened 오픈드 (열린)"}]}, {"num": 8, "ref_en": "Matthew 7:8", "ref_ko": "마태복음 7장 8절", "full_en": "For everyone who asks receives. He who seeks finds. To him who knocks it will be opened.", "ko": "구하는 사람은 누구나 받고, 찾는 사람은 찾고, 두드리는 사람에게는 문이 열리기 때문이다.", "chunks": [{"en": "For everyone who asks receives.", "hint": "receives 리시브즈 (받다)"}, {"en": "He who seeks finds.", "hint": "seeks 식스 (찾다)"}, {"en": "To him who knocks it will be opened.", "hint": "knocks 낙스 (두드리다)"}]}, {"num": 9, "ref_en": "Matthew 7:9", "ref_ko": "마태복음 7장 9절", "full_en": "Or who is there among you, who, if his son asks him for bread, will give him a stone?", "ko": "너희 가운데 아들이 빵을 달라고 하는데 돌을 줄 사람이 있겠느냐?", "chunks": [{"en": "Or who is there among you,", "hint": "among 어몽 (~가운데)"}, {"en": "who, if his son asks him for bread,", "hint": "bread 브레드 (빵)"}, {"en": "will give him a stone?", "hint": "stone 스톤 (돌)"}]}, {"num": 10, "ref_en": "Matthew 7:10", "ref_ko": "마태복음 7장 10절", "full_en": "Or if he asks for a fish, who will give him a serpent?", "ko": "아니면 생선을 달라고 하는데 뱀을 줄 사람이 있겠느냐?", "chunks": [{"en": "Or if he asks for a fish,", "hint": "fish 피시 (생선)"}, {"en": "who will give him a serpent?", "hint": "serpent 서펀트 (뱀)"}]}, {"num": 11, "ref_en": "Matthew 7:11", "ref_ko": "마태복음 7장 11절", "full_en": "If you then, being evil, know how to give good gifts to your children, how much more will your Father who is in heaven give good things to those who ask him!", "ko": "너희가 부족해도 자녀에게 좋은 것을 줄 줄 아는데, 하늘에 계신 아버지께서 구하는 사람에게 좋은 것을 얼마나 더 주시겠느냐!", "chunks": [{"en": "If you then, being evil, know how to give good gifts to your children,", "hint": "gifts 기프츠 (선물, 좋은 것)"}, {"en": "how much more will your Father who is in heaven", "hint": "heaven 헤븐 (하늘)"}, {"en": "give good things to those who ask him!", "hint": "give 기브 (주다)"}]}, {"num": 12, "ref_en": "Matthew 7:12", "ref_ko": "마태복음 7장 12절", "full_en": "Therefore whatever you desire for men to do to you, you shall also do to them; for this is the law and the prophets.", "ko": "그러므로 남이 너희에게 해 주길 바라는 그대로 너희도 남에게 해 주어라. 이것이 율법과 선지서의 뜻이다.", "chunks": [{"en": "Therefore whatever you desire for men to do to you,", "hint": "desire 디자이어 (바라다, 원하다)"}, {"en": "you shall also do to them;", "hint": "also 올소 (또한, 역시)"}, {"en": "for this is the law and the prophets.", "hint": "prophets 프라피츠 (선지자들)"}]}, {"num": 13, "ref_en": "Matthew 7:13", "ref_ko": "마태복음 7장 13절", "full_en": "“Enter in by the narrow gate; for wide is the gate and broad is the way that leads to destruction, and many are those who enter in by it.", "ko": "좁은 문으로 들어가라. 멸망으로 가는 문은 크고 길이 넓어서 그리로 들어가는 사람이 많다.", "chunks": [{"en": "“Enter in by the narrow gate;", "hint": "enter 엔터 (들어가다) · narrow 내로우 (좁은) · gate 게이트 (문)"}, {"en": "for wide is the gate and broad is the way", "hint": "wide 와이드 (넓은) · broad 브로드 (넓다란)"}, {"en": "that leads to destruction,", "hint": "destruction 디스트럭션 (멸망)"}, {"en": "and many are those who enter in by it.", "hint": "many 매니 (많은 사람)"}]}, {"num": 14, "ref_en": "Matthew 7:14", "ref_ko": "마태복음 7장 14절", "full_en": "How narrow is the gate, and restricted is the way that leads to life! Few are those who find it.", "ko": "생명으로 가는 문은 얼마나 좁고 길이 좁다란지! 그 길을 찾는 사람은 적다.", "chunks": [{"en": "How narrow is the gate,", "hint": "narrow 내로우 (좁은)"}, {"en": "and restricted is the way that leads to life!", "hint": "restricted 리스트릭티드 (좁고 제한된) · life 라이프 (생명)"}, {"en": "Few are those who find it.", "hint": "few 퓨 (적은, 소수의)"}]}]}, {"id": "rom10_17", "short": "로마서 10:17", "en_short": "Rom 10:17", "ko_title": "로마서 10장 17절", "ref": "Romans 10:17", "verses": [{"num": 17, "ref_en": "Romans 10:17", "ref_ko": "로마서 10장 17절", "full_en": "So faith comes by hearing, and hearing by the word of God.", "ko": "그러므로 믿음은 들음에서 생기고, 들음은 하나님의 말씀에서 나와요.", "chunks": [{"en": "So faith comes by hearing,", "hint": "faith 페이스 (믿음) · hearing 히어링 (들음)"}, {"en": "and hearing by the word of God.", "hint": "word of God 워드 오브 갓 (하나님의 말씀)"}]}]}];
+const FLAT = [];
+PASSAGES.forEach((p, pi) => {
+  p.verses.forEach((v, vi) => {
+    FLAT.push({ pi, vi, p, v });
+  });
+});
+
+const SPEEDS = [0.75, 0.9, 1.0];
+const REPEATS = [1, 3];
+
+const state = {
+  idx: 0,
+  speedIdx: 1,
+  repeatIdx: 0,
+  showHints: true,
+  playing: false,
+  playToken: 0,
+  tab: 'read',
+};
+
+function lsGet(k) {
+  try { return localStorage.getItem(k); } catch (e) { return null; }
+}
+function lsSet(k, v) {
+  try { localStorage.setItem(k, v); } catch (e) {}
+}
+function lsRemove(k) {
+  try { localStorage.removeItem(k); } catch (e) {}
+}
+
+function doneKey(pid, vnum) {
+  return 'bs_done_' + pid + '_' + vnum;
+}
+function isDone(pid, vnum) {
+  return !!lsGet(doneKey(pid, vnum));
+}
+function todayStr() {
+  const d = new Date();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return d.getFullYear() + '-' + m + '-' + day;
+}
+
+function loadPrefs() {
+  const last = lsGet('bs_last');
+  if (last) {
+    const [pid, vnumStr] = last.split(':');
+    const found = FLAT.findIndex(x => x.p.id === pid && String(x.v.num) === vnumStr);
+    if (found >= 0) state.idx = found;
+  } else {
+    // Start at Psalm 23:1 so the first impression is warm and familiar
+    const ps23 = FLAT.findIndex(x => x.p.id === 'ps23' && x.v.num === 1);
+    if (ps23 >= 0) state.idx = ps23;
+  }
+  const sp = parseFloat(lsGet('bs_speed'));
+  const sIdx = SPEEDS.indexOf(sp);
+  if (sIdx >= 0) state.speedIdx = sIdx;
+  const ht = lsGet('bs_hints');
+  if (ht === 'off') state.showHints = false;
+}
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+}
+
+function countDone() {
+  let n = 0;
+  for (const x of FLAT) {
+    if (isDone(x.p.id, x.v.num)) n++;
+  }
+  return n;
+}
+
+function countPassageDone(p) {
+  let n = 0;
+  for (const v of p.verses) {
+    if (isDone(p.id, v.num)) n++;
+  }
+  return n;
+}
+
+function renderTop() {
+  const d = countDone();
+  const t = FLAT.length;
+  document.getElementById('topProgress').textContent = `${d} / ${t}절`;
+  document.getElementById('listTotal').textContent = `${d} / ${t}절`;
+  document.getElementById('listBar').style.width = `${Math.round((d / t) * 100)}%`;
+}
+
+function renderStrip() {
+  const strip = document.getElementById('passageStrip');
+  const cur = FLAT[state.idx];
+  strip.innerHTML = '';
+  PASSAGES.forEach((p) => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'p-chip' + (p.id === cur.p.id ? ' active' : '');
+    const pd = countPassageDone(p);
+    btn.innerHTML = `<span>${p.short}</span>` + (pd === p.verses.length ? `<span class="chk">✓</span>` : '');
+    btn.addEventListener('click', () => {
+      stopSpeech();
+      const target = FLAT.findIndex(x => x.p.id === p.id);
+      if (target >= 0) {
+        state.idx = target;
+        lsSet('bs_last', `${FLAT[state.idx].p.id}:${FLAT[state.idx].v.num}`);
+        renderAll();
+      }
+    });
+    strip.appendChild(btn);
+  });
+  const active = strip.querySelector('.active');
+  if (active) active.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+}
+
+function renderCard() {
+  const cur = FLAT[state.idx];
+  const { p, v, vi } = cur;
+  document.getElementById('refEn').textContent = v.ref_en;
+  document.getElementById('refKo').textContent = v.ref_ko;
+  document.getElementById('koText').textContent = v.ko;
+  document.getElementById('versePos').textContent = `${vi + 1} / ${p.verses.length}`;
+
+  const card = document.getElementById('shadowCard');
+  card.classList.toggle('hide-hints', !state.showHints);
+
+  const box = document.getElementById('verseBox');
+  box.innerHTML = '';
+  v.chunks.forEach((ch, ci) => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chunk';
+    b.dataset.ci = String(ci);
+    b.innerHTML = `<div class="chunk-en">${ch.en}</div><div class="chunk-hint">${ch.hint}</div>`;
+    b.addEventListener('click', () => playSingleChunk(ci));
+    box.appendChild(b);
+  });
+
+  document.getElementById('btnSpeed').textContent = `${SPEEDS[state.speedIdx]}x`;
+  document.getElementById('btnRepeat').textContent = `${REPEATS[state.repeatIdx]}회`;
+  document.getElementById('btnRepeat').classList.toggle('active', REPEATS[state.repeatIdx] > 1);
+  document.getElementById('btnHint').textContent = state.showHints ? '힌트 ON' : '힌트 OFF';
+  document.getElementById('btnHint').classList.toggle('active', !state.showHints);
+
+  const done = isDone(p.id, v.num);
+  const stamp = document.getElementById('btnStamp');
+  stamp.classList.toggle('done', done);
+  stamp.textContent = done ? '✓ 읽기 완료됨' : '읽기 완료';
+
+  document.getElementById('btnPrev').disabled = state.idx === 0;
+  document.getElementById('btnNext').disabled = state.idx === FLAT.length - 1;
+}
+
+function renderList() {
+  const wrap = document.getElementById('passageList');
+  const cur = FLAT[state.idx];
+  wrap.innerHTML = '';
+  PASSAGES.forEach((p) => {
+    const card = document.createElement('div');
+    card.className = 'passage-card';
+    const pd = countPassageDone(p);
+    const total = p.verses.length;
+    const isComplete = pd === total;
+
+    const head = document.createElement('button');
+    head.type = 'button';
+    head.className = 'passage-head';
+    head.innerHTML = `
+      <div><span class="p-title-ko">${p.ko_title}</span><span class="p-title-en">${p.en_short}</span></div>
+      <span class="p-badge${isComplete ? ' complete' : ''}">${isComplete ? '완료 ✓' : pd + ' / ' + total}</span>
+    `;
+    head.addEventListener('click', () => {
+      const target = FLAT.findIndex(x => x.p.id === p.id);
+      if (target >= 0) {
+        stopSpeech();
+        state.idx = target;
+        lsSet('bs_last', `${FLAT[state.idx].p.id}:${FLAT[state.idx].v.num}`);
+        switchTab('read');
+      }
+    });
+
+    const grid = document.createElement('div');
+    grid.className = 'v-grid';
+    p.verses.forEach((v) => {
+      const pill = document.createElement('button');
+      pill.type = 'button';
+      pill.className = 'v-pill'
+        + (isDone(p.id, v.num) ? ' done' : '')
+        + (cur.p.id === p.id && cur.v.num === v.num ? ' current' : '');
+      pill.textContent = isDone(p.id, v.num) ? `${v.num}절 ✓` : `${v.num}절`;
+      pill.addEventListener('click', () => {
+        const target = FLAT.findIndex(x => x.p.id === p.id && x.v.num === v.num);
+        if (target >= 0) {
+          stopSpeech();
+          state.idx = target;
+          lsSet('bs_last', `${FLAT[state.idx].p.id}:${FLAT[state.idx].v.num}`);
+          switchTab('read');
+        }
+      });
+      grid.appendChild(pill);
+    });
+
+    card.appendChild(head);
+    card.appendChild(grid);
+    wrap.appendChild(card);
+  });
+}
+
+function renderAll() {
+  renderTop();
+  renderStrip();
+  renderCard();
+  renderList();
+}
+
+function switchTab(tab) {
+  state.tab = tab;
+  document.getElementById('tabRead').classList.toggle('active', tab === 'read');
+  document.getElementById('tabList').classList.toggle('active', tab === 'list');
+  document.getElementById('viewRead').classList.toggle('hidden', tab !== 'read');
+  document.getElementById('viewList').classList.toggle('hidden', tab !== 'list');
+  if (tab === 'read') {
+    renderAll();
+  } else {
+    stopSpeech();
+    renderList();
+    renderTop();
+  }
+}
+
+/* Speech synthesis helpers */
+function getEnglishVoice() {
+  if (!('speechSynthesis' in window)) return null;
+  const voices = window.speechSynthesis.getVoices() || [];
+  const preferred = [
+    v => /en-US/i.test(v.lang) && /Samantha|Google US English|Aria|Jenny|Natural|Ava/i.test(v.name),
+    v => /en-US/i.test(v.lang),
+    v => /^en/i.test(v.lang),
+  ];
+  for (const fn of preferred) {
+    const hit = voices.find(fn);
+    if (hit) return hit;
+  }
+  return null;
+}
+
+function highlightChunk(ci) {
+  document.querySelectorAll('.chunk').forEach((el) => {
+    el.classList.toggle('speaking', ci !== null && Number(el.dataset.ci) === ci);
+  });
+}
+
+function setPlayingUI(on) {
+  state.playing = on;
+  const btn = document.getElementById('btnPlayAll');
+  btn.classList.toggle('playing', on);
+  document.getElementById('playIcon').textContent = on ? '■' : '▶';
+  document.getElementById('playLabel').textContent = on ? '그만 듣기' : '한 번에 들어 보세요';
+}
+
+function stopSpeech() {
+  state.playToken++;
+  if ('speechSynthesis' in window) {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+  highlightChunk(null);
+  setPlayingUI(false);
+}
+
+function speakText(text) {
+  return new Promise((resolve) => {
+    if (!('speechSynthesis' in window)) {
+      showToast('이 기기에서는 음성 듣기를 지원하지 않아요');
+      resolve(false);
+      return;
+    }
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'en-US';
+    u.rate = SPEEDS[state.speedIdx];
+    const voice = getEnglishVoice();
+    if (voice) u.voice = voice;
+    u.onend = () => resolve(true);
+    u.onerror = () => resolve(true);
+    window.speechSynthesis.speak(u);
+  });
+}
+
+async function playSingleChunk(ci) {
+  if (!('speechSynthesis' in window)) {
+    showToast('이 기기에서는 음성 듣기를 지원하지 않아요');
+    return;
+  }
+  stopSpeech();
+  const token = state.playToken;
+  const chunk = FLAT[state.idx].v.chunks[ci];
+  if (!chunk) return;
+  highlightChunk(ci);
+  await speakText(chunk.en);
+  if (state.playToken === token) highlightChunk(null);
+}
+
+async function playWholeVerse() {
+  if (state.playing) {
+    stopSpeech();
+    return;
+  }
+  if (!('speechSynthesis' in window)) {
+    showToast('이 기기에서는 음성 듣기를 지원하지 않아요');
+    return;
+  }
+  stopSpeech();
+  const token = state.playToken;
+  setPlayingUI(true);
+  const chunks = FLAT[state.idx].v.chunks;
+  const reps = REPEATS[state.repeatIdx];
+  for (let r = 0; r < reps; r++) {
+    for (let i = 0; i < chunks.length; i++) {
+      if (state.playToken !== token) return;
+      highlightChunk(i);
+      await speakText(chunks[i].en);
+      if (state.playToken !== token) return;
+      await new Promise(res => setTimeout(res, 280));
+    }
+    if (r < reps - 1) {
+      await new Promise(res => setTimeout(res, 650));
+    }
+  }
+  if (state.playToken === token) {
+    highlightChunk(null);
+    setPlayingUI(false);
+  }
+}
+
+/* Wire events */
+document.getElementById('tabRead').addEventListener('click', () => switchTab('read'));
+document.getElementById('tabList').addEventListener('click', () => switchTab('list'));
+document.getElementById('btnPlayAll').addEventListener('click', playWholeVerse);
+
+document.getElementById('btnSpeed').addEventListener('click', () => {
+  state.speedIdx = (state.speedIdx + 1) % SPEEDS.length;
+  lsSet('bs_speed', String(SPEEDS[state.speedIdx]));
+  document.getElementById('btnSpeed').textContent = `${SPEEDS[state.speedIdx]}x`;
+  showToast(`읽기 속도 ${SPEEDS[state.speedIdx]}x`);
+});
+
+document.getElementById('btnRepeat').addEventListener('click', () => {
+  state.repeatIdx = (state.repeatIdx + 1) % REPEATS.length;
+  const r = REPEATS[state.repeatIdx];
+  const btn = document.getElementById('btnRepeat');
+  btn.textContent = `${r}회`;
+  btn.classList.toggle('active', r > 1);
+  showToast(r > 1 ? '한 절을 3번 연속 들려드려요' : '1번씩 들려드려요');
+});
+
+document.getElementById('btnHint').addEventListener('click', () => {
+  state.showHints = !state.showHints;
+  lsSet('bs_hints', state.showHints ? 'on' : 'off');
+  document.getElementById('shadowCard').classList.toggle('hide-hints', !state.showHints);
+  const btn = document.getElementById('btnHint');
+  btn.textContent = state.showHints ? '힌트 ON' : '힌트 OFF';
+  btn.classList.toggle('active', !state.showHints);
+});
+
+document.getElementById('btnStamp').addEventListener('click', () => {
+  const cur = FLAT[state.idx];
+  const key = doneKey(cur.p.id, cur.v.num);
+  if (lsGet(key)) {
+    lsRemove(key);
+    showToast('읽기 완료를 해제했어요');
+  } else {
+    lsSet(key, todayStr());
+    showToast('오늘도 말씀 한 절 완료! 참 잘했어요');
+  }
+  renderTop();
+  renderStrip();
+  renderCard();
+  renderList();
+});
+
+document.getElementById('btnPrev').addEventListener('click', () => {
+  if (state.idx <= 0) return;
+  stopSpeech();
+  state.idx--;
+  lsSet('bs_last', `${FLAT[state.idx].p.id}:${FLAT[state.idx].v.num}`);
+  renderAll();
+});
+
+document.getElementById('btnNext').addEventListener('click', () => {
+  if (state.idx >= FLAT.length - 1) return;
+  stopSpeech();
+  state.idx++;
+  lsSet('bs_last', `${FLAT[state.idx].p.id}:${FLAT[state.idx].v.num}`);
+  renderAll();
+});
+
+if ('speechSynthesis' in window) {
+  try { window.speechSynthesis.getVoices(); } catch (e) {}
+}
+
+loadPrefs();
+renderAll();
+</script>
+</body>
+</html>
