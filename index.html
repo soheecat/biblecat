@@ -428,6 +428,49 @@
     cursor: pointer;
   }
 
+  .speed-stepper {
+    display: inline-flex;
+    align-items: center;
+    height: 34px;
+    border: 1px solid #C8B48A;
+    background: #F4ECDC;
+    border-radius: 999px;
+    padding: 0 3px;
+    gap: 2px;
+  }
+
+  .speed-step-btn {
+    appearance: none;
+    border: 1px solid #D5C299;
+    background: #FFFFFF;
+    color: #5D4A28;
+    font-family: inherit;
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1;
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform .1s, opacity .15s;
+  }
+
+  .speed-step-btn:active { transform: scale(0.92); }
+  .speed-step-btn:disabled { opacity: 0.35; cursor: default; }
+
+  .speed-val {
+    min-width: 38px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: #4A3E2E;
+    font-variant-numeric: tabular-nums;
+  }
+
   .mini-btn.active {
     background: var(--accent-bg);
     border-color: var(--gold-deep);
@@ -712,7 +755,11 @@
 
       <div class="sub-controls">
         <div class="ctrl-group">
-          <button class="mini-btn" id="btnSpeed" type="button">0.9x</button>
+          <div class="speed-stepper" role="group" aria-label="읽기 속도">
+            <button class="speed-step-btn" id="btnSpeedDown" type="button" aria-label="느리게">−</button>
+            <span class="speed-val" id="speedVal">0.9x</span>
+            <button class="speed-step-btn" id="btnSpeedUp" type="button" aria-label="빠르게">+</button>
+          </div>
           <button class="mini-btn" id="btnRepeat" type="button">1회</button>
           <button class="mini-btn" id="btnHint" type="button">힌트 ON</button>
         </div>
@@ -752,12 +799,12 @@ PASSAGES.forEach((p, pi) => {
   });
 });
 
-const SPEEDS = [0.6, 0.75, 0.9, 1.0];
+const SPEEDS = [0.5, 0.6, 0.75, 0.9, 1.0, 1.1, 1.2];
 const REPEATS = [1, 3];
 
 const state = {
   idx: 0,
-  speedIdx: 2,
+  speedIdx: 3,
   repeatIdx: 0,
   showHints: true,
   playing: false,
@@ -888,7 +935,7 @@ function renderCard() {
     box.appendChild(b);
   });
 
-  document.getElementById('btnSpeed').textContent = `${SPEEDS[state.speedIdx]}x`;
+  updateSpeedUI();
   document.getElementById('btnRepeat').textContent = `${REPEATS[state.repeatIdx]}회`;
   document.getElementById('btnRepeat').classList.toggle('active', REPEATS[state.repeatIdx] > 1);
   document.getElementById('btnHint').textContent = state.showHints ? '힌트 ON' : '힌트 OFF';
@@ -1149,12 +1196,26 @@ document.getElementById('tabList').addEventListener('click', () => switchTab('li
 document.getElementById('btnPlayAll').addEventListener('click', playWholeVerse);
 document.getElementById('btnShadow').addEventListener('click', playShadowMode);
 
-document.getElementById('btnSpeed').addEventListener('click', () => {
-  state.speedIdx = (state.speedIdx + 1) % SPEEDS.length;
+function updateSpeedUI() {
+  const val = document.getElementById('speedVal');
+  const down = document.getElementById('btnSpeedDown');
+  const up = document.getElementById('btnSpeedUp');
+  if (val) val.textContent = `${SPEEDS[state.speedIdx]}x`;
+  if (down) down.disabled = state.speedIdx <= 0;
+  if (up) up.disabled = state.speedIdx >= SPEEDS.length - 1;
+}
+
+function stepSpeed(delta) {
+  const next = Math.max(0, Math.min(SPEEDS.length - 1, state.speedIdx + delta));
+  if (next === state.speedIdx) return;
+  state.speedIdx = next;
   lsSet('bs_speed', String(SPEEDS[state.speedIdx]));
-  document.getElementById('btnSpeed').textContent = `${SPEEDS[state.speedIdx]}x`;
+  updateSpeedUI();
   showToast(`읽기 속도 ${SPEEDS[state.speedIdx]}x`);
-});
+}
+
+document.getElementById('btnSpeedDown').addEventListener('click', () => stepSpeed(-1));
+document.getElementById('btnSpeedUp').addEventListener('click', () => stepSpeed(1));
 
 document.getElementById('btnRepeat').addEventListener('click', () => {
   state.repeatIdx = (state.repeatIdx + 1) % REPEATS.length;
