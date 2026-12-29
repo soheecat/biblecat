@@ -1,15 +1,25 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 180">
   <rect width="180" height="180" rx="40" fill="#FBF8F1"/>
-  <rect x="8" y="8" width="164" height="164" rx="34" fill="none" stroke="#C8B48A" stroke-width="2.5"/>
-  <!-- Book spine shadow -->
-  <rect x="44" y="34" width="94" height="114" rx="14" fill="#E6DBC2"/>
-  <!-- Main book cover -->
-  <rect x="40" y="30" width="96" height="114" rx="14" fill="#EFE5CF" stroke="#9A7D46" stroke-width="4"/>
-  <!-- Spine stripe -->
-  <path d="M56 30 H48 C43.5 30 40 33.5 40 38 V136 C40 140.5 43.5 144 48 144 H56 Z" fill="#D5C198" stroke="#9A7D46" stroke-width="3"/>
-  <!-- Bookmark ribbon -->
-  <path d="M108 142 V160 L115 153 L122 160 V142 Z" fill="#9A7D46"/>
-  <!-- Minimal cross on cover -->
-  <line x1="94" y1="60" x2="94" y2="112" stroke="#8C6E37" stroke-width="6" stroke-linecap="round"/>
-  <line x1="76" y1="78" x2="112" y2="78" stroke="#8C6E37" stroke-width="6" stroke-linecap="round"/>
+  <rect x="8" y="8" width="164" height="164" rx="34" fill="none" stroke="#D5C299" stroke-width="2.5"/>
+  <!-- Musical note & sparkles cleanly outside book -->
+  <circle cx="147" cy="48" r="4.8" fill="#D4B26A"/>
+  <path d="M151.5 48 V31 L161 28 V34.5 L151.5 37.5" fill="none" stroke="#B68F45" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M27 52 L29 57 L34 59 L29 61 L27 66 L25 61 L20 59 L25 57 Z" fill="#D5B56E"/>
+  <!-- Book shadow -->
+  <rect x="44" y="45" width="94" height="101" rx="18" fill="#E3D4B4"/>
+  <!-- Chubby rounded Bible -->
+  <rect x="40" y="41" width="94" height="101" rx="18" fill="#F5ECD6" stroke="#8F7340" stroke-width="4"/>
+  <!-- Cream spine -->
+  <path d="M58 41 H50 C44.5 41 40 45.5 40 51 V132 C40 137.5 44.5 142 50 142 H58 Z" fill="#DFC99B" stroke="#8F7340" stroke-width="3.5"/>
+  <!-- Small top cross -->
+  <line x1="96" y1="56" x2="96" y2="75" stroke="#8F7340" stroke-width="4.4" stroke-linecap="round"/>
+  <line x1="87" y1="64" x2="105" y2="64" stroke="#8F7340" stroke-width="4.4" stroke-linecap="round"/>
+  <!-- Cute smiling face on cover -->
+  <circle cx="81" cy="98" r="3.4" fill="#5A4B3B"/>
+  <circle cx="111" cy="98" r="3.4" fill="#5A4B3B"/>
+  <ellipse cx="74" cy="106" rx="5.2" ry="2.8" fill="#F2C6C6" opacity="0.88"/>
+  <ellipse cx="118" cy="106" rx="5.2" ry="2.8" fill="#F2C6C6" opacity="0.88"/>
+  <path d="M89 103 Q96 111 103 103" fill="none" stroke="#5A4B3B" stroke-width="3" stroke-linecap="round"/>
+  <!-- Bottom bow ribbon -->
+  <path d="M107 141 V156 L114 150.5 L121 156 V141 Z" fill="#E3B3AD" stroke="#8F7340" stroke-width="2.4" stroke-linejoin="round"/>
 </svg>
