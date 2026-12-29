@@ -329,6 +329,7 @@
     justify-content: center;
     align-items: center;
     gap: 8px;
+    flex-wrap: wrap;
   }
 
   .listen-btn {
@@ -337,22 +338,49 @@
     background: #F4ECDC;
     color: #5D4A28;
     font-family: inherit;
-    font-size: 14px;
+    font-size: 13.5px;
     font-weight: 700;
-    padding: 0 20px;
+    padding: 0 16px;
     min-height: 44px;
     border-radius: var(--radius-pill);
     cursor: pointer;
     display: inline-flex;
     align-items: center;
-    gap: 7px;
+    gap: 6px;
     transition: background .15s, transform .1s;
+    white-space: nowrap;
+  }
+
+  .listen-btn.secondary {
+    background: #FFFFFF;
+    border-color: #C8B48A;
+    color: #5D4A28;
   }
 
   .listen-btn:active { transform: scale(0.97); }
   .listen-btn.playing {
     background: var(--gold-deep);
+    border-color: var(--gold-deep);
     color: #FFFDF8;
+  }
+  .listen-btn.shadow-wait {
+    background: var(--done-bg);
+    border-color: #6B8D5E;
+    color: #36502C;
+  }
+
+  .chunk.shadowing {
+    background: rgba(107, 141, 94, 0.16);
+    box-shadow: inset 0 0 0 1.2px rgba(95, 122, 83, 0.5);
+  }
+
+  .shadow-status {
+    min-height: 18px;
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--done);
+    margin-top: 8px;
   }
 
   .listen-icon {
@@ -673,9 +701,14 @@
       <div class="listen-wrap">
         <button class="listen-btn" id="btnPlayAll" type="button">
           <span class="listen-icon" id="playIcon">▶</span>
-          <span id="playLabel">한 번에 들어 보세요</span>
+          <span id="playLabel">한 번에 듣기</span>
+        </button>
+        <button class="listen-btn secondary" id="btnShadow" type="button">
+          <span class="listen-icon" id="shadowIcon">♪</span>
+          <span id="shadowLabel">한 줄씩 따라 읽기</span>
         </button>
       </div>
+      <div class="shadow-status" id="shadowStatus"></div>
 
       <div class="sub-controls">
         <div class="ctrl-group">
@@ -719,15 +752,16 @@ PASSAGES.forEach((p, pi) => {
   });
 });
 
-const SPEEDS = [0.75, 0.9, 1.0];
+const SPEEDS = [0.6, 0.75, 0.9, 1.0];
 const REPEATS = [1, 3];
 
 const state = {
   idx: 0,
-  speedIdx: 1,
+  speedIdx: 2,
   repeatIdx: 0,
   showHints: true,
   playing: false,
+  mode: null, // 'all' | 'shadow' | null
   playToken: 0,
   tab: 'read',
 };
@@ -962,18 +996,30 @@ function getEnglishVoice() {
   return null;
 }
 
-function highlightChunk(ci) {
+function highlightChunk(ci, style = 'speaking') {
   document.querySelectorAll('.chunk').forEach((el) => {
-    el.classList.toggle('speaking', ci !== null && Number(el.dataset.ci) === ci);
+    const hit = ci !== null && Number(el.dataset.ci) === ci;
+    el.classList.toggle('speaking', hit && style === 'speaking');
+    el.classList.toggle('shadowing', hit && style === 'shadowing');
   });
 }
 
-function setPlayingUI(on) {
+function setPlayingUI(on, mode = null, statusText = '') {
   state.playing = on;
-  const btn = document.getElementById('btnPlayAll');
-  btn.classList.toggle('playing', on);
-  document.getElementById('playIcon').textContent = on ? '■' : '▶';
-  document.getElementById('playLabel').textContent = on ? '그만 듣기' : '한 번에 들어 보세요';
+  state.mode = on ? mode : null;
+  const btnAll = document.getElementById('btnPlayAll');
+  const btnSh = document.getElementById('btnShadow');
+  const st = document.getElementById('shadowStatus');
+
+  btnAll.classList.toggle('playing', on && mode === 'all');
+  document.getElementById('playIcon').textContent = (on && mode === 'all') ? '■' : '▶';
+  document.getElementById('playLabel').textContent = (on && mode === 'all') ? '그만 듣기' : '한 번에 듣기';
+
+  btnSh.classList.toggle('shadow-wait', on && mode === 'shadow');
+  document.getElementById('shadowIcon').textContent = (on && mode === 'shadow') ? '■' : '♪';
+  document.getElementById('shadowLabel').textContent = (on && mode === 'shadow') ? '그만 읽기' : '한 줄씩 따라 읽기';
+
+  st.textContent = statusText || '';
 }
 
 function stopSpeech() {
@@ -1012,13 +1058,13 @@ async function playSingleChunk(ci) {
   const token = state.playToken;
   const chunk = FLAT[state.idx].v.chunks[ci];
   if (!chunk) return;
-  highlightChunk(ci);
+  highlightChunk(ci, 'speaking');
   await speakText(chunk.en);
   if (state.playToken === token) highlightChunk(null);
 }
 
 async function playWholeVerse() {
-  if (state.playing) {
+  if (state.playing && state.mode === 'all') {
     stopSpeech();
     return;
   }
@@ -1028,13 +1074,13 @@ async function playWholeVerse() {
   }
   stopSpeech();
   const token = state.playToken;
-  setPlayingUI(true);
+  setPlayingUI(true, 'all', '차례대로 들려드리고 있어요');
   const chunks = FLAT[state.idx].v.chunks;
   const reps = REPEATS[state.repeatIdx];
   for (let r = 0; r < reps; r++) {
     for (let i = 0; i < chunks.length; i++) {
       if (state.playToken !== token) return;
-      highlightChunk(i);
+      highlightChunk(i, 'speaking');
       await speakText(chunks[i].en);
       if (state.playToken !== token) return;
       await new Promise(res => setTimeout(res, 280));
@@ -1049,10 +1095,59 @@ async function playWholeVerse() {
   }
 }
 
+async function playShadowMode() {
+  if (state.playing && state.mode === 'shadow') {
+    stopSpeech();
+    return;
+  }
+  if (!('speechSynthesis' in window)) {
+    showToast('이 기기에서는 음성 듣기를 지원하지 않아요');
+    return;
+  }
+  stopSpeech();
+  const token = state.playToken;
+  const chunks = FLAT[state.idx].v.chunks;
+  const reps = REPEATS[state.repeatIdx];
+  const speed = SPEEDS[state.speedIdx];
+  const st = document.getElementById('shadowStatus');
+
+  for (let r = 0; r < reps; r++) {
+    for (let i = 0; i < chunks.length; i++) {
+      if (state.playToken !== token) return;
+      setPlayingUI(true, 'shadow', `(${i + 1}/${chunks.length}줄) 먼저 들어 보세요`);
+      highlightChunk(i, 'speaking');
+      const t0 = Date.now();
+      await speakText(chunks[i].en);
+      if (state.playToken !== token) return;
+      const spokeMs = Math.max(1200, Date.now() - t0);
+      // Give generous pause proportional to how long the line took to speak
+      const waitMs = Math.min(7500, Math.max(2200, Math.round(spokeMs * (speed <= 0.65 ? 1.25 : 1.45) + 700)));
+      highlightChunk(i, 'shadowing');
+      const steps = Math.ceil(waitMs / 1000);
+      for (let s = steps; s >= 1; s--) {
+        if (state.playToken !== token) return;
+        st.textContent = `(${i + 1}/${chunks.length}줄) 소리 내어 따라 읽어 보세요 · ${s}초`;
+        await new Promise(res => setTimeout(res, Math.min(1000, waitMs - (steps - s) * 1000)));
+      }
+    }
+    if (r < reps - 1) {
+      await new Promise(res => setTimeout(res, 500));
+    }
+  }
+  if (state.playToken === token) {
+    highlightChunk(null);
+    setPlayingUI(false, null, '한 절 따라 읽기 완료!');
+    setTimeout(() => {
+      if (!state.playing && st.textContent === '한 절 따라 읽기 완료!') st.textContent = '';
+    }, 2500);
+  }
+}
+
 /* Wire events */
 document.getElementById('tabRead').addEventListener('click', () => switchTab('read'));
 document.getElementById('tabList').addEventListener('click', () => switchTab('list'));
 document.getElementById('btnPlayAll').addEventListener('click', playWholeVerse);
+document.getElementById('btnShadow').addEventListener('click', playShadowMode);
 
 document.getElementById('btnSpeed').addEventListener('click', () => {
   state.speedIdx = (state.speedIdx + 1) % SPEEDS.length;
